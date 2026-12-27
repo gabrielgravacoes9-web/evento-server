@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mande suas ideias</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1e1b2e 0%, #0b0b12 70%);
+      color: #f1f1f5;
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      padding: 40px 32px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      margin-bottom: 12px;
+    }
+
+    p {
+      font-size: 1rem;
+      line-height: 1.5;
+      color: #b8b8c8;
+      margin-bottom: 28px;
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fff;
+      background: linear-gradient(135deg, #5865f2, #7b4bd6);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(88, 101, 242, 0.4);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    #erro {
+      margin-top: 16px;
+      font-size: 0.9rem;
+      color: #ff7a7a;
+      min-height: 1.2em;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Mande suas ideias</h1>
+    <p>abra a dm para mandar suas ideias para o servidor tema:apocalipse zumbi</p>
+    <button id="abrir">Abrir DM com dex090916</button>
+    <div id="erro"></div>
+  </main>
+
+  <script>
+    const botao = document.getElementById('abrir');
+    const erro = document.getElementById('erro');
+
+    async function lerId() {
+      const res = await fetch('./id.json', { cache: 'no-store' });
+      if (!res.ok) throw new Error('Não foi possível ler o id.json.');
+      const dados = await res.json();
+      return String(dados.userId || '').trim();
+    }
+
+    botao.addEventListener('click', async () => {
+      erro.textContent = '';
+
+      let id;
+      try {
+        id = await lerId();
+      } catch (e) {
+        erro.textContent = e.message;
+        return;
+      }
+
+      if (!/^\d{17,20}$/.test(id)) {
+        erro.textContent = 'ID inválido. Preencha o id.json com o ID numérico.';
+        return;
+      }
+
+      // Tenta abrir o app do Discord
+      window.location.href = 'discord://-/users/' + id;
+
+      // Se o app não abriu (a página continua visível), abre na web
+      setTimeout(() => {
+        if (!document.hidden) {
+          window.open('https://discord.com/users/' + id, '_blank');
+        }
+      }, 1500);
+    });
+  </script>
+</body>
+</html>
